@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="csrf" content="{{ csrf_token() }}">
+<meta name="theme-color" content="#5b5bf0">
+<title>{% block title %}QRMark{% endblock %} · VIIT MCA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="{% block bodyclass %}inside{% endblock %}">
+<div class="bgl"></div>
+{% block shell %}
+{% if g.user %}
+<header><div class="bar">
+  <a class="logo" href="{{ home_url }}"><i class="grad">▦</i><div><b>QRMark</b><small>VIIT · MCA-I</small></div></a>
+  <nav class="nav">
+  {% set ep = request.endpoint %}
+  {% if g.user.role == 'student' %}
+    <a href="{{ url_for('student_home') }}" class="{{ 'on' if ep=='student_home' }}">Home</a>
+    <a href="{{ url_for('student_scan') }}" class="{{ 'on' if ep=='student_scan' }}">📷 Scan</a>
+    <a href="{{ url_for('student_attendance') }}" class="{{ 'on' if ep=='student_attendance' }}">My Attendance</a>
+  {% else %}
+    <a href="{{ url_for('teacher_home') }}" class="{{ 'on' if ep=='teacher_home' }}">Today</a>
+    <a href="{{ url_for('teacher_subjects') }}" class="{{ 'on' if ep in ('teacher_subjects','teacher_subject') }}">Subjects</a>
+    <a href="{{ url_for('teacher_mentees') }}" class="{{ 'on' if ep=='teacher_mentees' }}">My Mentees</a>
+  {% endif %}
+    <a href="{{ url_for('timetable') }}" class="{{ 'on' if ep=='timetable' }}">Timetable</a>
+  {% if g.user.is_admin %}
+    <a href="{{ url_for('admin_home') }}" class="{{ 'on' if ep=='admin_home' }}">🛡️ Admin</a>
+    <a href="{{ url_for('admin_reports') }}" class="{{ 'on' if ep=='admin_reports' }}">Reports</a>
+    <a href="{{ url_for('admin_users') }}" class="{{ 'on' if ep=='admin_users' }}">Users</a>
+    <a href="{{ url_for('admin_timetable') }}" class="{{ 'on' if ep=='admin_timetable' }}">Edit TT</a>
+  {% endif %}
+  </nav>
+  <div class="sp"></div>
+  <a class="user" href="{{ url_for('profile') }}" style="color:inherit">
+    <div class="av grad">{{ g.user.name.split()[-1][0] if g.user.role=='teacher' else g.user.name[0] }}</div>
+    <div><b>{{ g.user.name }}</b><br><small style="color:var(--mute)">{% if g.user.role=='student' %}Roll {{ g.user.roll_no }}{% else %}{{ 'HoD / Admin' if g.user.is_admin else 'Faculty' }}{% endif %}</small></div>
+  </a>
+  <a class="btn ghost sm" href="{{ url_for('logout') }}">Logout</a>
+</div></header>
+{% endif %}
+<main class="wrap">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block body %}{% endblock %}
+</main>
+{% endblock %}
+<div id="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block js %}{% endblock %}
+</body></html>

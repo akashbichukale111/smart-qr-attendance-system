@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pctpill %}
+{% block title %}Reports{% endblock %}
+{% block body %}
+<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><h2>Student × Subject report</h2><p class="sub">Percentage (present / lectures held)</p></div>
+ <form method="get" style="display:flex;gap:8px"><select name="mentor" onchange="this.form.submit()" style="width:220px"><option value="">All mentors</option>{% for m in mentors %}<option value="{{ m.id }}" {{ 'selected' if m.id==mentor }}>{{ m.name }}</option>{% endfor %}</select></form>
+ <a class="btn ghost sm" href="{{ url_for('admin_reports_csv', mentor=mentor) }}">⬇ CSV</a></div>
+<div class="scroll"><table><thead><tr><th>Roll</th><th>Name</th>{% for s in subjects %}<th title="{{ s.name }}">{{ s.code }}</th>{% endfor %}<th>Overall</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.student.roll_no }}</td><td style="white-space:nowrap">{{ r.student.name }}</td>{% for s in subjects %}{% set p = r.per[s.id].pct %}<td>{{ p if p is not none else '—' }}</td>{% endfor %}<td>{{ pctpill(r.pct) }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

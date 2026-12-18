@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import meter, pctcol %}
+{% block title %}My Attendance{% endblock %}
+{% block body %}
+<div class="grid g4">
+ <div class="card stat"><b style="color:{{ pctcol(total.pct) }}">{{ total.pct if total.pct is not none else '—' }}{% if total.pct is not none %}%{% endif %}</b><span>Overall (excluding activities)</span></div>
+ <div class="card stat"><b>{{ total.att }} / {{ total.held }}</b><span>Attended / held</span></div>
+</div>
+<div class="grid g2 mt">
+ <div class="card"><h2>Subject-wise %</h2><p class="sub">{{ PASS }}% peksha kami = shortage</p>
+  {% for r in rows %}{{ meter(r.subject.name ~ (' (activity)' if r.subject.kind=='activity' else ''), r.att, r.held, r.pct) }}{% endfor %}</div>
+ <div class="card"><h2>History</h2><p class="sub">Shevtche 40 attendance</p>
+  {% for a, cs, s in hist %}<div class="row"><div style="flex:1"><b>{{ s.subject.name }}</b><br><small style="color:var(--mute)">{{ cs.date.strftime('%d %b') }} · {{ a.marked_at.strftime('%I:%M %p') }}</small></div><span class="pill ok">Present</span></div>
+  {% else %}<div class="empty">Ajun attendance nahi</div>{% endfor %}</div>
+</div>
+{% endblock %}

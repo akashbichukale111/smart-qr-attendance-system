@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pctpill %}
+{% block title %}Mentees{% endblock %}
+{% block body %}
+<div class="card"><h2>Maze Mentees</h2><p class="sub">Tumchya mentor group madhle students ani tyanchi overall attendance</p>
+{% if rows %}<div class="scroll"><table><thead><tr><th>Roll</th><th>Name</th><th>Attended</th><th>%</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.student.roll_no }}</td><td>{{ r.student.name }}</td><td>{{ r.att }}/{{ r.held }}</td><td>{{ pctpill(r.pct) }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">Tumchyakade mentees nahit.</div>{% endif %}</div>
+{% endblock %}

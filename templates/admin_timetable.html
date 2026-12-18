@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit Timetable{% endblock %}
+{% block body %}
+<div class="card"><h2>Timetable edit kara</h2><p class="sub">Teacher / subject / room badla – tyaplyala lecture Start karta yeil.</p>
+<div class="scroll"><table><thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Co-teacher</th><th>Room</th><th></th></tr></thead><tbody>
+{% for s in slots %}<tr>
+ <td>{{ DAYS[s.day][:3] }}</td><td style="white-space:nowrap">{{ s.start_time|hm }}–{{ s.end_time|hm }}</td>
+ <td><select form="f{{ s.id }}" name="subject_id" style="min-width:170px">{% for x in subjects %}<option value="{{ x.id }}" {{ 'selected' if x.id==s.subject_id }}>{{ x.code }} – {{ x.name }}</option>{% endfor %}</select></td>
+ <td><select form="f{{ s.id }}" name="teacher_id"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}" {{ 'selected' if t.id==s.teacher_id }}>{{ t.name }}</option>{% endfor %}</select></td>
+ <td><select form="f{{ s.id }}" name="co_teacher_id"><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}" {{ 'selected' if t.id==s.co_teacher_id }}>{{ t.name }}</option>{% endfor %}</select></td>
+ <td><input form="f{{ s.id }}" name="room" value="{{ s.room or '' }}" style="width:90px"></td><td><form id="f{{ s.id }}" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="slot_id" value="{{ s.id }}"><button class="btn sm">Save</button></form></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

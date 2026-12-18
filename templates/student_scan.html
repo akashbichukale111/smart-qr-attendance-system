@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Scan{% endblock %}
+{% block body %}
+<div class="grid g2">
+ <div class="card"><h2>📷 QR scan kara</h2><p class="sub">Camera allow kara ani teacher chya screen var disnara QR scan kara. Attendance aaplyaaap lagte.</p>
+  <video id="vid" playsinline muted style="display:none"></video><canvas id="cv" style="display:none"></canvas>
+  <div id="ph" class="empty" style="border:2px dashed var(--line);border-radius:16px;padding:48px 10px">📷<br>Camera band ahe</div>
+  <button class="btn block" style="margin-top:14px" id="startbtn">Start camera</button>
+  <p class="sub" style="margin-top:10px;font-size:12.5px">Tip: phone chya normal camera ne QR scan kelas tari chalte – link ughdun attendance direct lagte.</p>
+ </div>
+ <div class="card"><h2>Kinva code taka</h2><p class="sub">Camera chalat nasel tar QR khalil 6 ankanchi code taka.</p>
+  <input id="code" inputmode="numeric" maxlength="6" placeholder="123456" style="text-align:center;font:800 28px ui-monospace,monospace;letter-spacing:.3em">
+  <button class="btn block" style="margin-top:14px" id="codebtn">Attendance lava ✓</button>
+  <div id="res" style="margin-top:18px"></div>
+ </div>
+</div>
+{% endblock %}
+{% block js %}
+<script src="{{ url_for('static', filename='js/jsQR.js') }}"></script>
+<script>
+let stream=null, scanning=false, busy=false;
+const vid=document.getElementById('vid'), cv=document.getElementById('cv'), ph=document.getElementById('ph'), btn=document.getElementById('startbtn'), res=document.getElementById('res');
+function stop(){scanning=false; if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null} vid.style.display='none'; ph.style.display='block'; btn.textContent='Start camera'}
+function show(r){
+  const cls=r.status==='ok'?'ok':r.status==='dup'?'warn':'bad', ic=r.status==='ok'?'✅':r.status==='dup'?'👍':'❌';
+  res.innerHTML='<div class="result '+cls+'"><div class="big">'+ic+'</div><h3 style="margin-top:8px">'+esc(r.message)+'</h3>'+(r.subject?'<p class="sub">'+esc(r.subject)+'</p>':'')+'</div>';
+  toast(r.message, r.status==='fail'?'error':r.status==='dup'?'warn':'ok');
+  if(navigator.vibrate) navigator.vibrate(r.status==='fail'?[200,80,200]:80);
+}
+async function submit(data){ if(busy) return; busy=true; try{ show(await api('/api/mark', data)); }catch(e){ show({status:'fail',message:'Network error – parat prayatna kara'}) } busy=false; }
+btn.onclick=async()=>{
+  if(scanning) return stop();
+  if(!navigator.mediaDevices){toast('Camera sathi https lagto – code vapra','warn'); return}
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }catch(e){ toast('Camera permission nahi – code taka','warn'); return }
+  vid.srcObject=stream; vid.style.display='block'; ph.style.display='none'; await vid.play(); scanning=true; btn.textContent='Stop camera';
+  const cx=cv.getContext('2d',{willReadFrequently:true});
+  (function loop(){ if(!scanning) return;
+    if(vid.readyState===4){ cv.width=vid.videoWidth; cv.height=vid.videoHeight; cx.drawImage(vid,0,0);
+      const d=cx.getImageData(0,0,cv.width,cv.height), r=jsQR(d.data,d.width,d.height);
+      if(r){ const m=r.data.match(/\/a\/(\d+)\/([0-9a-f]+)/); if(m){ stop(); submit({sid:m[1],token:m[2]}); return } } }
+    requestAnimationFrame(loop) })();
+};
+document.getElementById('codebtn').onclick=()=>{ const c=document.getElementById('code').value.trim(); if(c.length!==6) return toast('6 ankanchi code taka','warn'); submit({code:c}) };
+</script>
+{% endblock %}

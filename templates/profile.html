@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block body %}
+<div class="card" style="max-width:480px;margin:20px auto">
+ <h2>{{ g.user.name }}</h2>
+ <p class="sub">{{ g.user.username }}{% if g.user.mentor %} · Mentor: {{ g.user.mentor.name }}{% if g.user.mentor.phone %} ({{ g.user.mentor.phone }}){% endif %}{% endif %}</p>
+ {% if g.user.must_change %}<div class="flash ok">Suraksheche karan: pudhe janyaadhi navin password theva.</div>{% endif %}
+ <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Current password</label><input type="password" name="old" required>
+  <label>New password (min 6)</label><input type="password" name="new" required minlength="6">
+  <label>Repeat new password</label><input type="password" name="new2" required minlength="6">
+  <button class="btn block" style="margin-top:16px">Password badla</button>
+ </form>
+</div>
+{% endblock %}

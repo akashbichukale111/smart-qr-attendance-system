@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Today{% endblock %}
+{% block body %}
+<div class="card"><h2>Aajche lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y, %I:%M %p') }} — lecture var click kara, QR disel, students scan kartil.</p>
+{% for i in items %}{% set s = i.slot %}
+ <div class="row" style="flex-wrap:wrap;{% if i.state in ('now','live') %}background:rgba(91,91,240,.08);border-radius:14px;padding:12px;margin:4px 0{% endif %}">
+  <div style="width:100px;font-weight:700">{{ s.start_time|hm }}–{{ s.end_time|hm }}</div>
+  <div style="flex:1;min-width:200px"><b>{{ s.subject.name }}</b>{% if s.note %} <small>({{ s.note }})</small>{% endif %}<br><small style="color:var(--mute)">{{ s.room }}{% if s.co_teacher %} · with {{ (s.co_teacher if s.teacher_id==g.user.id else s.teacher).name }}{% endif %}</small></div>
+  {% if i.state=='live' %}<span class="pill live">LIVE · {{ i.n }}/{{ total }}</span><a class="btn ok sm" href="{{ url_for('teacher_session', sid=i.cs.id) }}">Open QR</a>
+  {% elif i.state=='done' %}<span class="pill ok">Done · {{ i.n }}/{{ total }}</span><a class="btn ghost sm" href="{{ url_for('teacher_session', sid=i.cs.id) }}">View</a>
+    <form method="post" action="{{ url_for('teacher_start', slot_id=s.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="minutes" value="10"><button class="btn ghost sm">Reopen</button></form>
+  {% else %}
+    {% if i.state=='now' %}<span class="pill warn">Ongoing</span>{% elif i.state=='missed' %}<span class="pill mute">Not taken</span>{% else %}<span class="pill mute">Upcoming</span>{% endif %}
+    <form method="post" action="{{ url_for('teacher_start', slot_id=s.id) }}" style="display:flex;gap:6px;align-items:center"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <select name="minutes" style="width:92px;padding:7px"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
+      <button class="btn sm {{ '' if i.state=='now' else 'ghost' }}">▶ Start attendance</button></form>
+  {% endif %}
+ </div>
+{% else %}<div class="empty">Aaj tumcha konta lecture nahi 🎉</div>{% endfor %}
+</div>
+{% endblock %}

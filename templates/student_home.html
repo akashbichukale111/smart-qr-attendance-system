@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pctpill, pctcol %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<div class="grid g4">
+ <div class="card stat"><b style="color:{{ pctcol(total.pct) }}">{{ total.pct if total.pct is not none else '—' }}{% if total.pct is not none %}%{% endif %}</b><span>Overall attendance</span></div>
+ <div class="card stat"><b>{{ total.att }}</b><span>Lectures attended</span></div>
+ <div class="card stat"><b>{{ total.held }}</b><span>Lectures held</span></div>
+ <a class="card stat" href="{{ url_for('student_scan') }}" style="background:linear-gradient(135deg,rgba(91,91,240,.9),rgba(139,92,246,.9));color:#fff;display:flex;flex-direction:column;justify-content:center"><b>📷 Scan</b><span style="color:#fff;opacity:.9">QR scan karun attendance lava</span></a>
+</div>
+{% if live %}
+<div class="card mt" style="border:2px solid var(--ok)"><h2>🔴 Lecture suru ahe – attendance lava!</h2>
+ {% for i in live %}<div class="row"><div style="flex:1"><b>{{ i.slot.subject.name }}</b><br><small style="color:var(--mute)">{{ i.slot.teacher.name }}</small></div><a class="btn ok sm" href="{{ url_for('student_scan') }}">Scan now</a></div>{% endfor %}</div>
+{% endif %}
+<div class="card mt"><h2>Aajche lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y') }}</p>
+{% for i in items %}{% set s = i.slot %}
+ <div class="row"><div style="width:96px;font-weight:700">{{ s.start_time|hm }}–{{ s.end_time|hm }}</div>
+  <div style="flex:1"><b>{{ s.subject.name }}</b>{% if s.note %} <small>({{ s.note }})</small>{% endif %}<br><small style="color:var(--mute)">{{ s.teacher.name if s.teacher }}{% if s.co_teacher %} / {{ s.co_teacher.name }}{% endif %} · {{ s.room }}</small></div>
+  {% if i.state=='live' %}{% if i.marked %}<span class="pill ok">Present ✓</span>{% else %}<span class="pill live">LIVE</span>{% endif %}
+  {% elif i.state=='present' %}<span class="pill ok">Present</span>
+  {% elif i.state=='absent' %}<span class="pill bad">Absent</span>
+  {% elif i.state=='now' %}<span class="pill warn">Ongoing</span>
+  {% elif i.state=='missed' %}<span class="pill mute">No attendance taken</span>
+  {% else %}<span class="pill mute">Upcoming</span>{% endif %}</div>
+{% else %}<div class="empty">Aaj lectures nahit 🎉</div>{% endfor %}
+</div>
+{% if g.user.mentor %}<div class="card mt"><b>Tumche Mentor:</b> {{ g.user.mentor.name }}{% if g.user.mentor.phone %} · <a href="tel:{{ g.user.mentor.phone }}">{{ g.user.mentor.phone }}</a>{% endif %}</div>{% endif %}
+{% endblock %}

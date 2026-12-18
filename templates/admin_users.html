@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block body %}
+<div class="grid g2">
+<div class="card"><h2>Add user</h2>
+ <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Full name</label><input name="name" required>
+  <label>Username</label><input name="username" required placeholder="mca62 / firstname">
+  <label>Role</label><select name="role"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+  <label>Roll no. (students)</label><input name="roll_no" type="number">
+  <label>Mentor (students)</label><select name="mentor_id"><option value="">—</option>{% for m in mentors %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select>
+  <label>Short code (teachers)</label><input name="short_code" maxlength="6" placeholder="PB">
+  <label>Phone</label><input name="phone">
+  <label style="display:flex;gap:8px;align-items:center;text-transform:none"><input type="checkbox" name="is_admin" style="width:auto"> Admin (HoD) access</label>
+  <button class="btn block" style="margin-top:14px">Add</button></form></div>
+<div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><h2>All users</h2></div><form method="get"><input name="q" value="{{ q }}" placeholder="Search…" style="width:180px"></form></div>
+ <div style="max-height:680px;overflow:auto">
+ {% for u in users %}<div class="row"><div style="flex:1"><b>{{ u.name }}</b>{% if u.is_admin %} <span class="pill warn">admin</span>{% endif %}{% if not u.active %} <span class="pill bad">disabled</span>{% endif %}<br><small style="color:var(--mute)">{{ u.username }} · {{ u.role }}{% if u.roll_no %} · roll {{ u.roll_no }}{% endif %}</small></div>
+  <form method="post" action="{{ url_for('admin_user_action', uid=u.id, action='reset') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm" onclick="return confirm('Password reset karaycha?')">Reset pw</button></form>
+  {% if u.id != g.user.id %}<form method="post" action="{{ url_for('admin_user_action', uid=u.id, action='toggle') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

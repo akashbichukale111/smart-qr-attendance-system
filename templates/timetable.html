@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+{% block body %}
+<div class="card"><h2>Timetable MCA-I, Semester-I</h2>
+<p class="sub">Batch 2025-27 (2025 NEP Pattern) · w.e.f. 31/08/2026 · Class Coordinator: Prof. Anil Shrivastava · Class Room: C-5 · Practical &amp; Project: LAB-3</p>
+<div class="scroll"><table class="tt"><thead><tr><th>Time</th>{% for d in DAYS %}<th class="{{ 'today' if loop.index0==today }}">{{ d[:3] }}</th>{% endfor %}</tr></thead><tbody>
+{% for p in range(1,7) %}
+ {% if p==2 %}<tr class="brk"><td colspan="7">TEA BREAK 10:00 – 10:30</td></tr>{% endif %}
+ {% if p==4 %}<tr class="brk"><td colspan="7">LUNCH BREAK 12:30 – 1:30</td></tr>{% endif %}
+ <tr><th>{{ times[p][0]|hm }}–{{ times[p][1]|hm }}</th>
+ {% for d in range(6) %}<td class="{{ 'today' if d==today }}">
+   {% for s in grid.get((d,p), []) %}
+   <span class="c {{ s.subject.kind }} {{ 'mine' if g.user.id in (s.teacher_id, s.co_teacher_id) }}"><b>{{ s.subject.code }}</b>
+   <small>{{ s.teacher.short_code if s.teacher }}{% if s.co_teacher %}/{{ s.co_teacher.short_code }}{% endif %} · {{ s.room }}{% if s.note %} · {{ s.note }}{% endif %}</small></span>
+   {% endfor %}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+<p class="sub" style="margin-top:12px">Legend: <span class="pill ok">Practical</span> <span class="pill warn">Project</span> <span class="pill mute">Activity</span> <span class="pill" style="background:rgba(91,91,240,.14);color:var(--p)">Theory</span></p>
+</div>
+{% endblock %}

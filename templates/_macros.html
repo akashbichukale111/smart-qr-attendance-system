@@ -1,0 +1,7 @@
+{% macro pctcol(p) %}{% if p is none %}#9aa0c7{% elif p >= PASS %}var(--ok){% elif p >= 60 %}var(--warn){% else %}var(--bad){% endif %}{% endmacro %}
+{% macro meter(label, a, h, p) %}
+<div class="row"><div style="width:190px;font-weight:600">{{ label }}</div>
+ <div class="meter"><i style="width:{{ p or 0 }}%;background:{{ pctcol(p) }}"></i></div>
+ <div style="width:96px;text-align:right">{% if p is none %}<small style="color:var(--mute)">no lectures</small>{% else %}<b>{{ p }}%</b> <small style="color:var(--mute)">{{ a }}/{{ h }}</small>{% endif %}</div></div>
+{% endmacro %}
+{% macro pctpill(p) %}{% if p is none %}<span class="pill mute">—</span>{% elif p >= PASS %}<span class="pill ok">{{ p }}%</span>{% elif p >= 60 %}<span class="pill warn">{{ p }}%</span>{% else %}<span class="pill bad">{{ p }}%</span>{% endif %}{% endmacro %}

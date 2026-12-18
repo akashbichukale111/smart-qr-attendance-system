@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block body %}
+<div class="card"><h2>Tumche subjects</h2><p class="sub">Subject var click kara – student-wise attendance %</p>
+{% for s in subs %}<a class="row" href="{{ url_for('teacher_subject', subject_id=s.id) }}" style="color:inherit"><div style="flex:1"><b>{{ s.name }}</b> <small style="color:var(--mute)">({{ s.code }})</small></div><span class="pill {{ 'mute' if s.kind=='activity' else 'ok' }}">{{ s.kind }}</span><span class="pill warn">{{ held.get(s.id,0) }} lectures</span></a>
+{% else %}<div class="empty">Subjects nahit</div>{% endfor %}</div>
+{% endblock %}

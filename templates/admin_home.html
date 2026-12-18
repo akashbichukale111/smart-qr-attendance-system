@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pctpill %}
+{% block title %}Admin{% endblock %}
+{% block body %}
+<div class="grid g4">
+ <div class="card stat"><b>{{ n_students }}</b><span>Students</span></div>
+ <div class="card stat"><b>{{ n_staff }}</b><span>Faculty</span></div>
+ <div class="card stat"><b>{{ held }}</b><span>Lectures held</span></div>
+ <div class="card stat"><b>{{ avg }}%</b><span>Average attendance</span></div>
+ <div class="card stat"><b style="color:var(--bad)">{{ n_low }}</b><span>Below {{ PASS }}%</span></div>
+</div>
+<div class="grid g2 mt">
+ <div class="card"><h2>🔴 Live now</h2>{% for c in live %}<a class="row" href="{{ url_for('teacher_session', sid=c.id) }}" style="color:inherit"><div style="flex:1"><b>{{ c.slot.subject.name }}</b><br><small style="color:var(--mute)">{{ c.slot.teacher.name }}</small></div><span class="pill live">{{ counts.get(c.id,0) }} present</span></a>
+ {% else %}<div class="empty">Sadhya konta lecture live nahi</div>{% endfor %}</div>
+ <div class="card"><h2>⚠ Shortage list</h2><p class="sub">Overall {{ PASS }}% peksha kami (kami 10)</p>
+ {% for r in low %}<div class="row"><div style="width:32px;color:var(--mute)">{{ r.student.roll_no }}</div><div style="flex:1"><b>{{ r.student.name }}</b><br><small style="color:var(--mute)">Mentor: {{ r.student.mentor.name if r.student.mentor }}</small></div>{{ pctpill(r.pct) }}</div>
+ {% else %}<div class="empty">Konihi shortage madhe nahi 👏</div>{% endfor %}</div>
+</div>
+{% endblock %}
