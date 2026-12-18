@@ -22,6 +22,7 @@ let stream=null, scanning=false, busy=false;
 const vid=document.getElementById('vid'), cv=document.getElementById('cv'), ph=document.getElementById('ph'), btn=document.getElementById('startbtn'), res=document.getElementById('res');
 function stop(){scanning=false; if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null} vid.style.display='none'; ph.style.display='block'; btn.textContent='Start camera'}
 function show(r){
+  if(r.status==='ok'||r.status==='dup') playClickSound();
   const cls=r.status==='ok'?'ok':r.status==='dup'?'warn':'bad', ic=r.status==='ok'?'✅':r.status==='dup'?'👍':'❌';
   res.innerHTML='<div class="result '+cls+'"><div class="big">'+ic+'</div><h3 style="margin-top:8px">'+esc(r.message)+'</h3>'+(r.subject?'<p class="sub">'+esc(r.subject)+'</p>':'')+'</div>';
   toast(r.message, r.status==='fail'?'error':r.status==='dup'?'warn':'ok');

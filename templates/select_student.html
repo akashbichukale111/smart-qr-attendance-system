@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Select Your Name{% endblock %}
+{% block shell %}
+<div class="fullc"><div class="lbox card" style="max-width:520px">
+  <div style="margin-bottom:12px"><a class="btn ghost sm" href="{{ url_for('login') }}">← Back</a></div>
+  <div class="logo" style="margin-bottom:14px"><i class="grad">▦</i><div><b>Link Your Account</b><small>{{ email }}</small></div></div>
+  <p class="sub">Select your Roll Number &amp; Name once. Next time, logging in with your Gmail will sign you in automatically — no password needed.</p>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+  <input id="stuSearch" placeholder="Search by name or roll number…" style="margin-bottom:10px" autofocus>
+  <form method="post" id="selForm">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="student_id" id="stuId" required>
+    <div id="stuList" style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:6px 10px;background:rgba(255,255,255,.55)">
+      {% for s in students %}
+      <label class="row stu-opt" data-q="{{ s.roll_no }} {{ s.name|lower }}" style="cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)">
+        <input type="radio" name="pick" value="{{ s.id }}" style="width:auto;margin:0" {% if s.email %}disabled{% endif %}>
+        <span style="width:32px;font-weight:700;color:var(--mute)">{{ '%02d'|format(s.roll_no) }}</span>
+        <span style="flex:1">{{ s.name }}</span>
+        {% if s.email %}<span class="pill mute">Linked</span>{% endif %}
+      </label>
+      {% endfor %}
+    </div>
+    <button class="btn block" style="margin-top:14px">Save &amp; Continue →</button>
+  </form>
+</div></div>
+{% endblock %}
+{% block js %}
+<script>
+const list = document.getElementById('stuList');
+list.addEventListener('change', e => { if (e.target.name === 'pick') document.getElementById('stuId').value = e.target.value; });
+document.getElementById('selForm').onsubmit = e => {
+  if (!document.getElementById('stuId').value) { e.preventDefault(); toast('Please select your name from the list', 'warn'); }
+};
+document.getElementById('stuSearch').oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  list.querySelectorAll('.stu-opt').forEach(el => { el.style.display = el.dataset.q.includes(q) ? 'flex' : 'none'; });
+};
+</script>
+{% endblock %}

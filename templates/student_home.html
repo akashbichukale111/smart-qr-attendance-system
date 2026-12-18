@@ -2,17 +2,24 @@
 {% from "_macros.html" import pctpill, pctcol %}
 {% block title %}Home{% endblock %}
 {% block body %}
+<a class="card" href="{{ url_for('student_scan') }}" style="display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,rgba(91,91,240,.94),rgba(139,92,246,.94));color:#fff;margin-bottom:16px;text-decoration:none">
+  <div style="font-size:36px;line-height:1">📷</div>
+  <div style="flex:1">
+    <h2 style="margin:0;color:#fff">Scan QR Code</h2>
+    <span style="opacity:.92;font-size:14px">Tap here to scan your teacher's QR and mark attendance</span>
+  </div>
+  <div style="font-size:22px;font-weight:700">→</div>
+</a>
+{% if live %}
+<div class="card" style="border:2px solid var(--ok);margin-bottom:16px"><h2>🔴 Live session in progress — mark attendance!</h2>
+ {% for i in live %}<div class="row"><div style="flex:1"><b>{{ i.title }}</b>{% if i.sub %}<br><small style="color:var(--mute)">{{ i.sub }}</small>{% endif %}</div><a class="btn ok sm" href="{{ url_for('student_scan') }}">Scan now</a></div>{% endfor %}</div>
+{% endif %}
 <div class="grid g4">
  <div class="card stat"><b style="color:{{ pctcol(total.pct) }}">{{ total.pct if total.pct is not none else '—' }}{% if total.pct is not none %}%{% endif %}</b><span>Overall attendance</span></div>
  <div class="card stat"><b>{{ total.att }}</b><span>Lectures attended</span></div>
  <div class="card stat"><b>{{ total.held }}</b><span>Lectures held</span></div>
- <a class="card stat" href="{{ url_for('student_scan') }}" style="background:linear-gradient(135deg,rgba(91,91,240,.9),rgba(139,92,246,.9));color:#fff;display:flex;flex-direction:column;justify-content:center"><b>📷 Scan</b><span style="color:#fff;opacity:.9">QR scan karun attendance lava</span></a>
 </div>
-{% if live %}
-<div class="card mt" style="border:2px solid var(--ok)"><h2>🔴 Live lecture in progress — mark attendance!</h2>
- {% for i in live %}<div class="row"><div style="flex:1"><b>{{ i.slot.subject.name }}</b><br><small style="color:var(--mute)">{{ i.slot.teacher.name }}</small></div><a class="btn ok sm" href="{{ url_for('student_scan') }}">Scan now</a></div>{% endfor %}</div>
-{% endif %}
-<div class="card mt"><h2>Aajche lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y') }}</p>
+<div class="card mt"><h2>Today's Lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y') }}</p>
 {% for i in items %}{% set s = i.slot %}
  <div class="row"><div style="width:96px;font-weight:700">{{ s.start_time|hm }}–{{ s.end_time|hm }}</div>
   <div style="flex:1"><b>{{ s.subject.name }}</b>{% if s.note %} <small>({{ s.note }})</small>{% endif %}<br><small style="color:var(--mute)">{{ s.teacher.name if s.teacher }}{% if s.co_teacher %} / {{ s.co_teacher.name }}{% endif %} · {{ s.room }}</small></div>
@@ -24,5 +31,5 @@
   {% else %}<span class="pill mute">Upcoming</span>{% endif %}</div>
 {% else %}<div class="empty">No lectures today 🎉</div>{% endfor %}
 </div>
-{% if g.user.mentor %}<div class="card mt"><b>Tumche Mentor:</b> {{ g.user.mentor.name }}{% if g.user.mentor.phone %} · <a href="tel:{{ g.user.mentor.phone }}">{{ g.user.mentor.phone }}</a>{% endif %}</div>{% endif %}
+{% if g.user.mentor %}<div class="card mt"><b>Your Mentor:</b> {{ g.user.mentor.name }}{% if g.user.mentor.phone %} · <a href="tel:{{ g.user.mentor.phone }}">{{ g.user.mentor.phone }}</a>{% endif %}</div>{% endif %}
 {% endblock %}

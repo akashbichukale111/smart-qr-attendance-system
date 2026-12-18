@@ -3,8 +3,8 @@
 {% block body %}
 <div class="grid g2">
  <div class="card center" id="qrcard">
-  <h2>{{ cs.slot.subject.name }}</h2>
-  <p class="sub">{{ cs.date.strftime('%d %b %Y') }} · {{ cs.slot.start_time|hm }}–{{ cs.slot.end_time|hm }} · {{ cs.slot.room }}</p>
+  <h2>{{ cs.display_title }}</h2>
+  <p class="sub">{{ cs.date.strftime('%d %b %Y') }} · {{ cs.display_sub }}</p>
   <div class="qrbox" id="qrbox"><img id="qrimg" alt="QR" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div>
   <div class="code" id="code">······</div>
   <div class="timer" id="status">Loading…</div>

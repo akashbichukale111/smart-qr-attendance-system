@@ -110,6 +110,25 @@ def create_app():
         if g.user:
             return redirect(home_for(g.user))
         if request.method == "POST":
+            nxt = request.args.get("next", "")
+            if not nxt.startswith("/") or nxt.startswith("//"):
+                nxt = ""
+            if request.form.get("mode") == "gmail":
+                email = request.form.get("email", "").strip().lower()
+                if "@" not in email or "." not in email.split("@")[-1]:
+                    flash("Please enter a valid Gmail address.", "error")
+                    return render_template("login.html")
+                u = User.query.filter_by(email=email, role="student", active=True).first()
+                if u:
+                    session.clear()
+                    session.permanent = True
+                    session["uid"] = u.id
+                    csrf_token()
+                    return redirect(nxt or home_for(u))
+                session["pending_email"] = email
+                if nxt:
+                    session["next_url"] = nxt
+                return redirect(url_for("select_student"))
             uname = request.form.get("username", "").strip().lower()
             if uname.isdigit():
                 uname = f"mca{int(uname):02d}"
@@ -119,12 +138,36 @@ def create_app():
                 session.permanent = True
                 session["uid"] = u.id
                 csrf_token()
-                nxt = request.args.get("next", "")
-                if not nxt.startswith("/") or nxt.startswith("//"):
-                    nxt = home_for(u)
-                return redirect(nxt)
+                return redirect(nxt or home_for(u))
             flash("Invalid username or password.", "error")
         return render_template("login.html")
+
+    @app.route("/login/select-student", methods=["GET", "POST"])
+    def select_student():
+        if g.user:
+            return redirect(home_for(g.user))
+        email = session.get("pending_email")
+        if not email:
+            return redirect(url_for("login"))
+        students = User.query.filter_by(role="student", active=True).order_by(User.roll_no).all()
+        if request.method == "POST":
+            stu = db.session.get(User, request.form.get("student_id", type=int))
+            if not stu or stu.role != "student" or not stu.active:
+                flash("Please select your name from the list.", "error")
+            elif stu.email and stu.email != email:
+                flash("This student is already linked to another Gmail. Contact HoD/teacher to unlink.", "error")
+            else:
+                stu.email = email
+                stu.must_change = False
+                db.session.commit()
+                nxt = session.pop("next_url", "")
+                session.clear()
+                session.permanent = True
+                session["uid"] = stu.id
+                csrf_token()
+                flash(f"Welcome {stu.name}! Your Gmail is linked.", "ok")
+                return redirect(nxt or url_for("student_home"))
+        return render_template("select_student.html", email=email, students=students)
 
     @app.route("/logout")
     def logout():
@@ -211,7 +254,7 @@ def create_app():
                 return jsonify(status="fail", message="Invalid QR code."), 400
             st, msg, cs = do_mark(g.user, sid, token=str(d.get("token", "")))
         return jsonify(status=st, message=msg,
-                       subject=cs.slot.subject.name if cs else None)
+                       subject=cs.display_title if cs else None)
 
     # ------------------------------------------------------------------ student
     @app.route("/student")
@@ -240,8 +283,15 @@ def create_app():
                 state = "later"
             items.append(dict(slot=s, cs=cs, state=state, marked=bool(cs and cs.id in mine)))
         rows, total = svc.student_stats(g.user)
+        live_sessions = [
+            dict(id=i["cs"].id, title=i["slot"].subject.name, sub=i["slot"].teacher.name if i["slot"].teacher else "")
+            for i in items if i["state"] == "live" and not i["marked"]
+        ]
+        for cs in ClassSession.query.filter_by(slot_id=None, date=today, status="open").order_by(ClassSession.id.desc()):
+            if cs.is_open() and cs.id not in mine:
+                live_sessions.append(dict(id=cs.id, title=cs.display_title, sub=cs.display_sub))
         return render_template("student_home.html", items=items, total=total, wd=wd,
-                               live=[i for i in items if i["state"] == "live" and not i["marked"]])
+                               live=live_sessions)
 
     @app.route("/student/scan")
     @needs("student")
@@ -254,7 +304,7 @@ def create_app():
         rows, total = svc.student_stats(g.user)
         hist = (db.session.query(Attendance, ClassSession, Slot)
                 .join(ClassSession, Attendance.session_id == ClassSession.id)
-                .join(Slot, ClassSession.slot_id == Slot.id)
+                .outerjoin(Slot, ClassSession.slot_id == Slot.id)
                 .filter(Attendance.student_id == g.user.id)
                 .order_by(Attendance.marked_at.desc()).limit(40).all())
         return render_template("student_attendance.html", rows=rows, total=total, hist=hist)
@@ -291,7 +341,30 @@ def create_app():
                 state = "later"
             items.append(dict(slot=s, cs=cs, state=state, n=counts.get(cs.id, 0) if cs else 0))
         total = User.query.filter_by(role="student", active=True).count()
-        return render_template("teacher_home.html", items=items, total=total, wd=wd)
+        cq = ClassSession.query.filter_by(slot_id=None, date=today)
+        if not g.user.is_admin:
+            cq = cq.filter_by(opened_by=g.user.id)
+        custom_sessions = [dict(cs=c, n=counts.get(c.id, 0)) for c in cq.order_by(ClassSession.id.desc()).all()]
+        return render_template("teacher_home.html", items=items, total=total, wd=wd,
+                               custom_sessions=custom_sessions)
+
+    @app.post("/teacher/custom-qr")
+    @needs("teacher")
+    def teacher_custom_qr():
+        title = (request.form.get("title") or "").strip()
+        kind = (request.form.get("kind") or "Class").strip()
+        try:
+            mins = max(1, min(180, int(request.form.get("minutes", 10))))
+        except ValueError:
+            mins = 10
+        if not title:
+            flash("Please enter a name/title for the session (e.g. Python Lab, Function).", "error")
+            return redirect(url_for("teacher_home"))
+        cs = ClassSession(slot_id=None, custom_title=title, custom_kind=kind, date=now().date(),
+                          opened_at=now(), closes_at=now() + timedelta(minutes=mins), opened_by=g.user.id)
+        db.session.add(cs)
+        db.session.commit()
+        return redirect(url_for("teacher_session", sid=cs.id))
 
     @app.post("/teacher/start/<int:slot_id>")
     @needs("teacher")
@@ -316,7 +389,10 @@ def create_app():
 
     def get_session(sid):
         cs = db.session.get(ClassSession, sid) or abort(404)
-        if not can_run(cs.slot):
+        if cs.slot:
+            if not can_run(cs.slot):
+                abort(403)
+        elif not (g.user.is_admin or cs.opened_by == g.user.id):
             abort(403)
         return cs
 
@@ -393,7 +469,8 @@ def create_app():
             a = present.get(s.id)
             w.writerow([s.roll_no, s.name, "Present" if a else "Absent",
                         a.marked_at.strftime("%H:%M:%S") if a else "", a.method if a else ""])
-        name = f"{cs.slot.subject.code}_{cs.date}.csv"
+        code = cs.slot.subject.code if cs.slot else (cs.custom_kind or "session")
+        name = f"{code}_{cs.date}.csv"
         return Response(out.getvalue(), mimetype="text/csv",
                         headers={"Content-Disposition": f"attachment; filename={name}"})
 
@@ -510,6 +587,9 @@ def create_app():
         elif action == "toggle" and u.id != g.user.id:
             u.active = not u.active
             flash(f"{u.username} {'active' if u.active else 'disabled'}.", "ok")
+        elif action == "unlink":
+            u.email = None
+            flash(f"Unlinked Gmail for {u.username}.", "ok")
         db.session.commit()
         return redirect(request.referrer or url_for("admin_users"))
 

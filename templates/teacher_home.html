@@ -1,6 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Today{% endblock %}
 {% block body %}
+<div class="card" style="margin-bottom:16px">
+ <h2>⚡ Quick / Custom QR Generator</h2>
+ <p class="sub">Generate a QR anytime for a Class, Lecture, Lab, or Function — students scan it and appear live in the attendance list.</p>
+ <form method="post" action="{{ url_for('teacher_custom_qr') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div style="flex:2;min-width:190px"><label style="margin-top:0">Session Name</label><input name="title" placeholder="e.g. Python Lab, Guest Lecture, Annual Function" required></div>
+  <div style="flex:1;min-width:120px"><label style="margin-top:0">Type</label><select name="kind"><option value="Class">Class</option><option value="Lecture">Lecture</option><option value="Lab">Lab</option><option value="Function">Function</option></select></div>
+  <div style="width:110px"><label style="margin-top:0">Duration</label><select name="minutes"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
+  <button class="btn">▶ Generate QR</button>
+ </form>
+ {% if custom_sessions %}
+ <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+  <small style="color:var(--mute);font-weight:700;text-transform:uppercase">Today's Custom Sessions</small>
+  {% for item in custom_sessions %}{% set c = item.cs %}
+  <div class="row">
+   <div style="flex:1"><b>{{ c.display_title }}</b> <span class="pill mute">{{ c.custom_kind or 'Session' }}</span><br><small style="color:var(--mute)">{{ c.opened_at.strftime('%I:%M %p') }}</small></div>
+   {% if c.is_open() %}<span class="pill live">LIVE · {{ item.n }}/{{ total }}</span><a class="btn ok sm" href="{{ url_for('teacher_session', sid=c.id) }}">Open QR</a>
+   {% else %}<span class="pill ok">Done · {{ item.n }}/{{ total }}</span><a class="btn ghost sm" href="{{ url_for('teacher_session', sid=c.id) }}">View List</a>{% endif %}
+  </div>
+  {% endfor %}
+ </div>
+ {% endif %}
+</div>
+
 <div class="card"><h2>Today's Lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y, %I:%M %p') }} — click a lecture to display the QR code for students to scan.</p>
 {% for i in items %}{% set s = i.slot %}
  <div class="row" style="flex-wrap:wrap;{% if i.state in ('now','live') %}background:rgba(91,91,240,.08);border-radius:14px;padding:12px;margin:4px 0{% endif %}">

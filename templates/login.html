@@ -1,15 +1,37 @@
 {% extends "base.html" %}
+{% block title %}Login{% endblock %}
 {% block shell %}
 <div class="fullc"><div class="lbox card">
   <div style="margin-bottom:12px"><a class="btn ghost sm" href="{{ url_for('landing') }}">← Back</a></div>
   <div class="logo" style="margin-bottom:16px"><i class="grad">▦</i><div><b>QRMark</b><small>Smart QR Attendance · VIIT MCA</small></div></div>
-  <h2>Welcome 👋</h2><p class="sub">Log in once. Your session stays active until you log out.</p>
+  <h2>Welcome 👋</h2><p class="sub">Log in once — your session stays active on this device.</p>
   {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
-  <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <label>Username / Roll no.</label><input name="username" placeholder="mca01 or 1" autocomplete="username" autofocus required>
+  <div style="display:flex;gap:6px;margin-bottom:14px">
+    <button type="button" class="btn sm" id="tabStu" style="flex:1">🎓 Student (Gmail)</button>
+    <button type="button" class="btn ghost sm" id="tabFac" style="flex:1">👩‍🏫 Faculty / Admin</button>
+  </div>
+  <form method="post" id="formStu">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="mode" value="gmail">
+    <label>Gmail Address</label>
+    <input name="email" type="email" placeholder="yourname@gmail.com" autocomplete="email" autofocus required>
+    <button class="btn block" style="margin-top:18px">Continue with Gmail →</button>
+    <p class="sub" style="margin-top:12px;font-size:12.5px">First time? Enter your Gmail, select your Roll No. &amp; Name once, and you're ready to scan QR codes — no password required.</p>
+  </form>
+  <form method="post" id="formFac" style="display:none">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Username / Roll no.</label><input name="username" placeholder="e.g. pravin or mayank" autocomplete="username" required>
     <label>Password</label><input name="password" type="password" autocomplete="current-password" required>
     <button class="btn block" style="margin-top:18px">Login →</button>
+    <p class="sub" style="margin-top:12px;font-size:12.5px">Faculty &amp; HoD login using your username and password.</p>
   </form>
-  <p class="sub" style="margin-top:14px;font-size:12.5px">Student: <b>mca01 … mca61</b> (roll number). Teacher: first name, e.g. <b>pravin</b>. You will be asked to change your password after the first login. Forgot password? Contact HoD to reset it.</p>
 </div></div>
+{% endblock %}
+{% block js %}
+<script>
+const ts = document.getElementById('tabStu'), tf = document.getElementById('tabFac');
+const fs = document.getElementById('formStu'), ff = document.getElementById('formFac');
+ts.onclick = () => { fs.style.display='block'; ff.style.display='none'; ts.className='btn sm'; tf.className='btn ghost sm'; };
+tf.onclick = () => { ff.style.display='block'; fs.style.display='none'; tf.className='btn sm'; ts.className='btn ghost sm'; };
+</script>
 {% endblock %}

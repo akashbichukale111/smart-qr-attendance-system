@@ -3,8 +3,11 @@
 <div class="card result {{ {'ok':'ok','dup':'warn','fail':'bad'}[status] }}" style="max-width:520px;margin:50px auto">
  <div class="big">{{ {'ok':'✅','dup':'👍','fail':'❌'}[status] }}</div>
  <h2 style="margin-top:10px">{{ msg }}</h2>
- {% if cs %}<p class="sub">{{ cs.slot.subject.name }} · {{ cs.date.strftime('%d %b %Y') }} · {{ cs.slot.start_time|hm }}–{{ cs.slot.end_time|hm }}</p>{% endif %}
+ {% if cs %}<p class="sub">{{ cs.display_title }} · {{ cs.date.strftime('%d %b %Y') }} · {{ cs.display_sub }}</p>{% endif %}
  <a class="btn" href="{{ url_for('student_home') if g.user.role=='student' else home_url }}">Home</a>
  {% if status == 'fail' and g.user.role == 'student' %}<a class="btn ghost" href="{{ url_for('student_scan') }}">Scan again</a>{% endif %}
 </div>
+{% endblock %}
+{% block js %}
+{% if status in ('ok', 'dup') %}<script>playClickSound();</script>{% endif %}
 {% endblock %}

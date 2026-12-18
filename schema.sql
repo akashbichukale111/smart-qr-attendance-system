@@ -5,6 +5,7 @@ USE qrattend;
 CREATE TABLE users (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
 	username VARCHAR(50) NOT NULL, 
+	email VARCHAR(120), 
 	name VARCHAR(120) NOT NULL, 
 	`role` VARCHAR(10) NOT NULL, 
 	is_admin BOOL NOT NULL, 
@@ -21,6 +22,7 @@ CREATE TABLE users (
 	FOREIGN KEY(mentor_id) REFERENCES users (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE UNIQUE INDEX ix_users_username ON users (username);
+CREATE UNIQUE INDEX ix_users_email ON users (email);
 
 CREATE TABLE subjects (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -50,8 +52,10 @@ CREATE TABLE timetable_slots (
 
 CREATE TABLE class_sessions (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
-	slot_id INTEGER NOT NULL, 
-	date DATE NOT NULL, 
+	slot_id INTEGER, 
+	custom_title VARCHAR(120), 
+	custom_kind VARCHAR(30), 
+	date DATE NOT NULL,  
 	opened_at DATETIME NOT NULL, 
 	closes_at DATETIME NOT NULL, 
 	status VARCHAR(8) NOT NULL, 
