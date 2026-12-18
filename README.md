@@ -1,6 +1,6 @@
 # QRMark — Smart QR Code-Based Attendance (VIIT, MCA-I, Batch 2025-27)
 
-- **Live Deployment (Vercel):** https://qrattend-lovat.vercel.app
+- **Live Deployment (Vercel):** https://qrmark-viit.vercel.app
 - **GitHub Repository:** https://github.com/akashbichukale111/smart-qr-attendance-system
 - **Local Development URL:** http://localhost:5000
 
