@@ -13,12 +13,12 @@
    <button class="btn ghost sm" id="extbtn">+5 min</button>
    <form method="post" action="{{ url_for('teacher_close', sid=cs.id) }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn bad sm">■ Close attendance</button></form>
   </div>
-  <p class="sub" style="margin-top:12px;font-size:12.5px">QR dar {{ config.QR_ROTATE_SECONDS }} sec ni badalto – photo pathvun proxy attendance hot nahi.</p>
+  <p class="sub" style="margin-top:12px;font-size:12.5px">QR rotates every {{ config.QR_ROTATE_SECONDS }} seconds — prevents proxy attendance via shared photos.</p>
  </div>
  <div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><h2>Live attendance</h2><p class="sub" id="cnt" style="margin:0">—</p></div><a class="btn ghost sm" href="{{ url_for('session_csv', sid=cs.id) }}">⬇ CSV</a></div>
   <div class="meter" style="margin:12px 0"><i id="bar" style="width:0;background:var(--ok)"></i></div>
   <div id="list" style="max-height:560px;overflow:auto"></div>
-  <p class="sub" style="font-size:12px;margin-top:8px">Toggle: manually Present/Absent karayla. Jyani scan kele nahi te automatically Absent.</p></div>
+  <p class="sub" style="font-size:12px;margin-top:8px">Toggle to manually mark Present/Absent. Students who do not scan are automatically Absent.</p></div>
 </div>
 {% endblock %}
 {% block js %}
@@ -30,7 +30,7 @@ async function poll(){
     const r=await fetch('/api/session/'+SID+'/live'+(lastW?('?w='+lastW):''),{credentials:'same-origin'}); const d=await r.json();
     if(d.qr){ $('qrimg').src=d.qr; $('code').textContent=d.code; } lastW=d.w;
     $('qrbox').style.opacity=d.open?1:.2;
-    if(!d.open){ $('status').innerHTML='<span class="pill bad">Attendance band</span>'; if(!d.qr) $('code').textContent='······'; }
+    if(!d.open){ $('status').innerHTML='<span class="pill bad">Attendance closed</span>'; if(!d.qr) $('code').textContent='······'; }
     else { const m=Math.floor(d.remaining/60), s=String(d.remaining%60).padStart(2,'0'); $('status').innerHTML='<span class="pill ok">Open · '+m+':'+s+' left</span>'; }
     $('cnt').textContent=d.count+' / '+d.total+' present';
     $('bar').style.width=(d.total?100*d.count/d.total:0)+'%';

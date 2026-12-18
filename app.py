@@ -42,7 +42,7 @@ def needs(role=None, admin=False):
         def w(*a, **k):
             if not g.user:
                 if request.path.startswith("/api/"):
-                    return jsonify(status="fail", message="Pahile login kara."), 401
+                    return jsonify(status="fail", message="Please log in first."), 401
                 return redirect(url_for("login", next=request.full_path.rstrip("?")))
             if admin and not g.user.is_admin:
                 abort(403)
@@ -88,15 +88,15 @@ def create_app():
 
     @app.errorhandler(403)
     def e403(e):
-        return render_template("error.html", code=403, msg="Tumhala ya page chi permission nahi."), 403
+        return render_template("error.html", code=403, msg="You do not have permission to access this page."), 403
 
     @app.errorhandler(404)
     def e404(e):
-        return render_template("error.html", code=404, msg="Page sapadla nahi."), 404
+        return render_template("error.html", code=404, msg="Page not found."), 404
 
     @app.errorhandler(400)
     def e400(e):
-        return render_template("error.html", code=400, msg=getattr(e, "description", "Chukichi request.")), 400
+        return render_template("error.html", code=400, msg=getattr(e, "description", "Invalid request.")), 400
 
     # ------------------------------------------------------------------ public
     @app.route("/")
@@ -123,7 +123,7 @@ def create_app():
                 if not nxt.startswith("/") or nxt.startswith("//"):
                     nxt = home_for(u)
                 return redirect(nxt)
-            flash("Username kinva password chukicha ahe.", "error")
+            flash("Invalid username or password.", "error")
         return render_template("login.html")
 
     @app.route("/logout")
@@ -137,14 +137,14 @@ def create_app():
         if request.method == "POST":
             old, new, new2 = (request.form.get(k, "") for k in ("old", "new", "new2"))
             if not check_password_hash(g.user.password_hash, old):
-                flash("Junha password chukicha ahe.", "error")
+                flash("Current password is incorrect.", "error")
             elif len(new) < 6 or new != new2:
-                flash("Navin password kamit kami 6 akshare ani donhi thikani sarkha pahije.", "error")
+                flash("New password must be at least 6 characters and match in both fields.", "error")
             else:
                 g.user.password_hash = generate_password_hash(new)
                 g.user.must_change = False
                 db.session.commit()
-                flash("Password badalla ✅", "ok")
+                flash("Password updated ✅", "ok")
                 return redirect(home_for(g.user))
         return render_template("profile.html")
 
@@ -162,31 +162,31 @@ def create_app():
     def do_mark(student, sid, token=None, code=None):
         cs = db.session.get(ClassSession, sid)
         if not cs:
-            return "fail", "Lecture sapadla nahi.", None
+            return "fail", "Lecture session not found.", None
         if too_many_failures(student.id):
-            return "fail", "Khup chukiche prayatna. 1 minute thamba.", cs
+            return "fail", "Too many invalid attempts. Please wait 1 minute.", cs
         if not cs.is_open():
-            return "fail", "Ha QR expire zala kinva attendance band ahe ⏰", cs
+            return "fail", "This QR code has expired or attendance is closed ⏰", cs
         ok = valid_token(sid, token) if token is not None else valid_code(sid, code or "")
         if not ok:
             note_failure(student.id)
-            return "fail", "QR / code junā zala ahe. Screen var disnara tajā QR scan kara.", cs
+            return "fail", "QR / code has expired. Please scan the latest QR shown on screen.", cs
         if Attendance.query.filter_by(session_id=sid, student_id=student.id).first():
-            return "dup", "Attendance aadhich lagli ahe ✅", cs
+            return "dup", "Attendance already marked ✅", cs
         try:
             db.session.add(Attendance(session_id=sid, student_id=student.id, method="qr" if token else "code"))
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            return "dup", "Attendance aadhich lagli ahe ✅", cs
-        return "ok", "Attendance lagli! 🎉", cs
+            return "dup", "Attendance already marked ✅", cs
+        return "ok", "Attendance marked! 🎉", cs
 
     @app.route("/a/<int:sid>/<token>")
     @needs()
     def qr_landing(sid, token):
         """Opened when a student scans the QR with the normal phone camera."""
         if g.user.role != "student":
-            return render_template("mark_result.html", status="fail", msg="Fakt students attendance lavu shaktat.", cs=None)
+            return render_template("mark_result.html", status="fail", msg="Only students can mark attendance.", cs=None)
         status, msg, cs = do_mark(g.user, sid, token=token)
         return render_template("mark_result.html", status=status, msg=msg, cs=cs)
 
@@ -203,12 +203,12 @@ def create_app():
                     break
             else:
                 note_failure(g.user.id)
-                st, msg, cs = "fail", "Ha code chukicha kinva expire zala ahe.", None
+                st, msg, cs = "fail", "Invalid or expired code.", None
         else:
             try:
                 sid = int(d.get("sid"))
             except (TypeError, ValueError):
-                return jsonify(status="fail", message="Chukicha QR."), 400
+                return jsonify(status="fail", message="Invalid QR code."), 400
             st, msg, cs = do_mark(g.user, sid, token=str(d.get("token", "")))
         return jsonify(status=st, message=msg,
                        subject=cs.slot.subject.name if cs else None)
@@ -378,7 +378,7 @@ def create_app():
         cs = get_session(sid)
         cs.status = "closed"
         db.session.commit()
-        flash("Attendance band keli. Jyani scan kele nahi te automatically Absent ahet.", "ok")
+        flash("Attendance closed. Students who did not scan are automatically marked Absent.", "ok")
         return redirect(url_for("teacher_home"))
 
     @app.route("/teacher/session/<int:sid>/export.csv")
@@ -477,9 +477,9 @@ def create_app():
             f = request.form
             uname = f.get("username", "").strip().lower()
             if not uname or not f.get("name", "").strip():
-                flash("Name ani username lagtat.", "error")
+                flash("Name and username are required.", "error")
             elif User.query.filter_by(username=uname).first():
-                flash("Ha username aadhich ahe.", "error")
+                flash("This username already exists.", "error")
             else:
                 role = f.get("role", "student")
                 pw = app.config["STUDENT_DEFAULT_PASSWORD" if role == "student" else "TEACHER_DEFAULT_PASSWORD"]
@@ -489,7 +489,7 @@ def create_app():
                                     short_code=f.get("short_code") or None, phone=f.get("phone") or None,
                                     is_admin=bool(f.get("is_admin")), password_hash=generate_password_hash(pw)))
                 db.session.commit()
-                flash(f"{uname} add kela. Default password: {pw}", "ok")
+                flash(f"Added {uname}. Default password: {pw}", "ok")
             return redirect(url_for("admin_users"))
         q = request.args.get("q", "").strip()
         qs = User.query
@@ -506,7 +506,7 @@ def create_app():
         if action == "reset":
             pw = app.config["STUDENT_DEFAULT_PASSWORD" if u.role == "student" else "TEACHER_DEFAULT_PASSWORD"]
             u.password_hash, u.must_change = generate_password_hash(pw), True
-            flash(f"{u.username} cha password '{pw}' kela.", "ok")
+            flash(f"Password for {u.username} reset to '{pw}'.", "ok")
         elif action == "toggle" and u.id != g.user.id:
             u.active = not u.active
             flash(f"{u.username} {'active' if u.active else 'disabled'}.", "ok")
@@ -523,7 +523,7 @@ def create_app():
             s.co_teacher_id = request.form.get("co_teacher_id", type=int) or None
             s.room = request.form.get("room") or None
             db.session.commit()
-            flash("Timetable update zala ✅", "ok")
+            flash("Timetable updated ✅", "ok")
             return redirect(url_for("admin_timetable"))
         slots = Slot.query.order_by(Slot.day, Slot.period, Slot.id).all()
         return render_template("admin_timetable.html", slots=slots,

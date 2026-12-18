@@ -47,7 +47,7 @@ def csrf_token():
 def check_csrf():
     tok = request.form.get("csrf") or request.headers.get("X-CSRF-Token") or ""
     if not tok or not _eq(tok, session.get("csrf", "")):
-        abort(400, "Session expired - page refresh kara.")
+        abort(400, "Session expired — please refresh the page.")
 
 
 _fails = {}

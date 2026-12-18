@@ -11,6 +11,6 @@
   {% for r in rows %}{{ meter(r.subject.name ~ (' (activity)' if r.subject.kind=='activity' else ''), r.att, r.held, r.pct) }}{% endfor %}</div>
  <div class="card"><h2>History</h2><p class="sub">Shevtche 40 attendance</p>
   {% for a, cs, s in hist %}<div class="row"><div style="flex:1"><b>{{ s.subject.name }}</b><br><small style="color:var(--mute)">{{ cs.date.strftime('%d %b') }} · {{ a.marked_at.strftime('%I:%M %p') }}</small></div><span class="pill ok">Present</span></div>
-  {% else %}<div class="empty">Ajun attendance nahi</div>{% endfor %}</div>
+  {% else %}<div class="empty">No attendance records yet</div>{% endfor %}</div>
 </div>
 {% endblock %}

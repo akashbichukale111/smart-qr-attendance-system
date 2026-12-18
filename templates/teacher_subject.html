@@ -2,12 +2,12 @@
 {% from "_macros.html" import pctpill %}
 {% block title %}{{ sub.code }}{% endblock %}
 {% block body %}
-<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><h2>{{ sub.name }}</h2><p class="sub">{{ sessions|length }} lectures zale</p></div><a class="btn ghost sm" href="{{ url_for('subject_csv', subject_id=sub.id) }}">⬇ Export CSV</a></div></div>
+<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><h2>{{ sub.name }}</h2><p class="sub">{{ sessions|length }} lectures held</p></div><a class="btn ghost sm" href="{{ url_for('subject_csv', subject_id=sub.id) }}">⬇ Export CSV</a></div></div>
 <div class="grid g2 mt">
  <div class="card"><h2>Student-wise</h2><div class="scroll" style="max-height:560px;overflow:auto"><table><thead><tr><th>Roll</th><th>Name</th><th>Present</th><th>%</th></tr></thead><tbody>
  {% for r in rows %}<tr><td>{{ r.student.roll_no }}</td><td>{{ r.student.name }}</td><td>{{ r.att }}/{{ r.held }}</td><td>{{ pctpill(r.pct) }}</td></tr>{% endfor %}</tbody></table></div></div>
  <div class="card"><h2>Lectures</h2>
  {% for c in sessions %}<a class="row" href="{{ url_for('teacher_session', sid=c.id) }}" style="color:inherit"><div style="flex:1"><b>{{ c.date.strftime('%d %b %Y') }}</b> <small style="color:var(--mute)">{{ c.slot.start_time|hm }}</small></div><span class="pill ok">{{ counts.get(c.id,0) }} present</span></a>
- {% else %}<div class="empty">Ajun lecture nahi</div>{% endfor %}</div>
+ {% else %}<div class="empty">No lectures held yet</div>{% endfor %}</div>
 </div>
 {% endblock %}

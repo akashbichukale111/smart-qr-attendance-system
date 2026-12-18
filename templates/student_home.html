@@ -9,7 +9,7 @@
  <a class="card stat" href="{{ url_for('student_scan') }}" style="background:linear-gradient(135deg,rgba(91,91,240,.9),rgba(139,92,246,.9));color:#fff;display:flex;flex-direction:column;justify-content:center"><b>📷 Scan</b><span style="color:#fff;opacity:.9">QR scan karun attendance lava</span></a>
 </div>
 {% if live %}
-<div class="card mt" style="border:2px solid var(--ok)"><h2>🔴 Lecture suru ahe – attendance lava!</h2>
+<div class="card mt" style="border:2px solid var(--ok)"><h2>🔴 Live lecture in progress — mark attendance!</h2>
  {% for i in live %}<div class="row"><div style="flex:1"><b>{{ i.slot.subject.name }}</b><br><small style="color:var(--mute)">{{ i.slot.teacher.name }}</small></div><a class="btn ok sm" href="{{ url_for('student_scan') }}">Scan now</a></div>{% endfor %}</div>
 {% endif %}
 <div class="card mt"><h2>Aajche lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y') }}</p>
@@ -22,7 +22,7 @@
   {% elif i.state=='now' %}<span class="pill warn">Ongoing</span>
   {% elif i.state=='missed' %}<span class="pill mute">No attendance taken</span>
   {% else %}<span class="pill mute">Upcoming</span>{% endif %}</div>
-{% else %}<div class="empty">Aaj lectures nahit 🎉</div>{% endfor %}
+{% else %}<div class="empty">No lectures today 🎉</div>{% endfor %}
 </div>
 {% if g.user.mentor %}<div class="card mt"><b>Tumche Mentor:</b> {{ g.user.mentor.name }}{% if g.user.mentor.phone %} · <a href="tel:{{ g.user.mentor.phone }}">{{ g.user.mentor.phone }}</a>{% endif %}</div>{% endif %}
 {% endblock %}

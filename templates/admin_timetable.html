@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Edit Timetable{% endblock %}
 {% block body %}
-<div class="card"><h2>Timetable edit kara</h2><p class="sub">Teacher / subject / room badla – tyaplyala lecture Start karta yeil.</p>
+<div class="card"><h2>Edit Timetable</h2><p class="sub">Change teacher, subject, or room — assigned faculty can start attendance for their lectures.</p>
 <div class="scroll"><table><thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Co-teacher</th><th>Room</th><th></th></tr></thead><tbody>
 {% for s in slots %}<tr>
  <td>{{ DAYS[s.day][:3] }}</td><td style="white-space:nowrap">{{ s.start_time|hm }}–{{ s.end_time|hm }}</td>

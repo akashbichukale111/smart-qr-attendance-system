@@ -2,13 +2,13 @@
 {% block shell %}
 <div class="fullc"><div class="lbox card">
   <div class="logo" style="margin-bottom:16px"><i class="grad">▦</i><div><b>QRMark</b><small>Smart QR Attendance · VIIT MCA</small></div></div>
-  <h2>Welcome 👋</h2><p class="sub">Ekda login kara. Tumhi logout kelyashivay session lakshat rahil.</p>
+  <h2>Welcome 👋</h2><p class="sub">Log in once. Your session stays active until you log out.</p>
   {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
   <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <label>Username / Roll no.</label><input name="username" placeholder="mca01  kinva  1" autocomplete="username" autofocus required>
     <label>Password</label><input name="password" type="password" autocomplete="current-password" required>
     <button class="btn block" style="margin-top:18px">Login →</button>
   </form>
-  <p class="sub" style="margin-top:14px;font-size:12.5px">Student: <b>mca01 … mca61</b> (roll number). Teacher: first name, udaharan <b>pravin</b>. Pahilyanda login nantar password badalava lagel. Password visrlas HoD kadun reset kara.</p>
+  <p class="sub" style="margin-top:14px;font-size:12.5px">Student: <b>mca01 … mca61</b> (roll number). Teacher: first name, e.g. <b>pravin</b>. You will be asked to change your password after the first login. Forgot password? Contact HoD to reset it.</p>
 </div></div>
 {% endblock %}

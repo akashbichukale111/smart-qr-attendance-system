@@ -2,13 +2,13 @@
 {% block title %}Scan{% endblock %}
 {% block body %}
 <div class="grid g2">
- <div class="card"><h2>📷 QR scan kara</h2><p class="sub">Camera allow kara ani teacher chya screen var disnara QR scan kara. Attendance aaplyaaap lagte.</p>
+ <div class="card"><h2>📷 Scan QR Code</h2><p class="sub">Allow camera access and scan the QR code displayed on your teacher's screen. Attendance is marked automatically.</p>
   <video id="vid" playsinline muted style="display:none"></video><canvas id="cv" style="display:none"></canvas>
-  <div id="ph" class="empty" style="border:2px dashed var(--line);border-radius:16px;padding:48px 10px">📷<br>Camera band ahe</div>
+  <div id="ph" class="empty" style="border:2px dashed var(--line);border-radius:16px;padding:48px 10px">📷<br>Camera is off</div>
   <button class="btn block" style="margin-top:14px" id="startbtn">Start camera</button>
-  <p class="sub" style="margin-top:10px;font-size:12.5px">Tip: phone chya normal camera ne QR scan kelas tari chalte – link ughdun attendance direct lagte.</p>
+  <p class="sub" style="margin-top:10px;font-size:12.5px">Tip: You can also scan the QR code with your phone's default camera — opening the link marks attendance directly.</p>
  </div>
- <div class="card"><h2>Kinva code taka</h2><p class="sub">Camera chalat nasel tar QR khalil 6 ankanchi code taka.</p>
+ <div class="card"><h2>Or enter code</h2><p class="sub">If your camera isn't working, enter the 6-digit code shown below the QR.</p>
   <input id="code" inputmode="numeric" maxlength="6" placeholder="123456" style="text-align:center;font:800 28px ui-monospace,monospace;letter-spacing:.3em">
   <button class="btn block" style="margin-top:14px" id="codebtn">Attendance lava ✓</button>
   <div id="res" style="margin-top:18px"></div>
@@ -27,11 +27,11 @@ function show(r){
   toast(r.message, r.status==='fail'?'error':r.status==='dup'?'warn':'ok');
   if(navigator.vibrate) navigator.vibrate(r.status==='fail'?[200,80,200]:80);
 }
-async function submit(data){ if(busy) return; busy=true; try{ show(await api('/api/mark', data)); }catch(e){ show({status:'fail',message:'Network error – parat prayatna kara'}) } busy=false; }
+async function submit(data){ if(busy) return; busy=true; try{ show(await api('/api/mark', data)); }catch(e){ show({status:'fail',message:'Network error – please try again'}) } busy=false; }
 btn.onclick=async()=>{
   if(scanning) return stop();
-  if(!navigator.mediaDevices){toast('Camera sathi https lagto – code vapra','warn'); return}
-  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }catch(e){ toast('Camera permission nahi – code taka','warn'); return }
+  if(!navigator.mediaDevices){toast('Camera requires HTTPS – please use the code instead','warn'); return}
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }catch(e){ toast('Camera permission denied – please enter the code','warn'); return }
   vid.srcObject=stream; vid.style.display='block'; ph.style.display='none'; await vid.play(); scanning=true; btn.textContent='Stop camera';
   const cx=cv.getContext('2d',{willReadFrequently:true});
   (function loop(){ if(!scanning) return;

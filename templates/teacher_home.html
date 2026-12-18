@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Today{% endblock %}
 {% block body %}
-<div class="card"><h2>Aajche lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y, %I:%M %p') }} — lecture var click kara, QR disel, students scan kartil.</p>
+<div class="card"><h2>Today's Lectures · {{ DAYS[wd] if wd < 6 else 'Sunday' }}</h2><p class="sub">{{ now().strftime('%d %b %Y, %I:%M %p') }} — click a lecture to display the QR code for students to scan.</p>
 {% for i in items %}{% set s = i.slot %}
  <div class="row" style="flex-wrap:wrap;{% if i.state in ('now','live') %}background:rgba(91,91,240,.08);border-radius:14px;padding:12px;margin:4px 0{% endif %}">
   <div style="width:100px;font-weight:700">{{ s.start_time|hm }}–{{ s.end_time|hm }}</div>
@@ -16,6 +16,6 @@
       <button class="btn sm {{ '' if i.state=='now' else 'ghost' }}">▶ Start attendance</button></form>
   {% endif %}
  </div>
-{% else %}<div class="empty">Aaj tumcha konta lecture nahi 🎉</div>{% endfor %}
+{% else %}<div class="empty">You have no lectures scheduled today 🎉</div>{% endfor %}
 </div>
 {% endblock %}

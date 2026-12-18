@@ -5,6 +5,6 @@
  <h2 style="margin-top:10px">{{ msg }}</h2>
  {% if cs %}<p class="sub">{{ cs.slot.subject.name }} · {{ cs.date.strftime('%d %b %Y') }} · {{ cs.slot.start_time|hm }}–{{ cs.slot.end_time|hm }}</p>{% endif %}
  <a class="btn" href="{{ url_for('student_home') if g.user.role=='student' else home_url }}">Home</a>
- {% if status == 'fail' and g.user.role == 'student' %}<a class="btn ghost" href="{{ url_for('student_scan') }}">Parat scan kara</a>{% endif %}
+ {% if status == 'fail' and g.user.role == 'student' %}<a class="btn ghost" href="{{ url_for('student_scan') }}">Scan again</a>{% endif %}
 </div>
 {% endblock %}
