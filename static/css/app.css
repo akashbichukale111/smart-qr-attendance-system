@@ -5,8 +5,8 @@ body{margin:0;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe 
 .bgl{position:fixed;inset:0;z-index:-1;background:url("../img/bg-desktop.jpg") center/cover no-repeat;transition:filter 1s,transform 1.4s}
 .bgl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,45,0),rgba(10,12,45,.1))}
 body.inside .bgl{filter:blur(5px) saturate(1.2) brightness(1.05);transform:scale(1.08)}
-body.landing .bgl{animation:kb 24s ease-in-out infinite alternate;filter:saturate(1.2) contrast(1.05)}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.4%,-1%)}}
+body.landing .bgl{animation:kb 24s ease-in-out infinite alternate;filter:blur(2.5px) saturate(1.15) contrast(1.04)}
+@keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.1) translate(-1.4%,-1%)}}
 a{color:var(--p);text-decoration:none}
 .grad{background:linear-gradient(135deg,var(--p),var(--p2))}
 .btn{display:inline-block;border:0;border-radius:12px;padding:11px 18px;font-weight:600;font-size:15px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 6px 18px rgba(91,91,240,.35);transition:.15s;text-align:center}

@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% block shell %}
 <div class="fullc"><div class="lbox card">
+  <div style="margin-bottom:12px"><a class="btn ghost sm" href="{{ url_for('landing') }}">← Back</a></div>
   <div class="logo" style="margin-bottom:16px"><i class="grad">▦</i><div><b>QRMark</b><small>Smart QR Attendance · VIIT MCA</small></div></div>
   <h2>Welcome 👋</h2><p class="sub">Log in once. Your session stays active until you log out.</p>
   {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
   <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <label>Username / Roll no.</label><input name="username" placeholder="mca01  kinva  1" autocomplete="username" autofocus required>
+    <label>Username / Roll no.</label><input name="username" placeholder="mca01 or 1" autocomplete="username" autofocus required>
     <label>Password</label><input name="password" type="password" autocomplete="current-password" required>
     <button class="btn block" style="margin-top:18px">Login →</button>
   </form>

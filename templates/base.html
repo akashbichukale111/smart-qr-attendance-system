@@ -40,6 +40,11 @@
 </div></header>
 {% endif %}
 <main class="wrap">
+  {% if request.endpoint not in ('landing', 'student_home', 'teacher_home', 'admin_home') %}
+  <div style="margin-bottom:12px">
+    <a class="btn ghost sm" href="{{ home_url if g.user else url_for('landing') }}" onclick="if(history.length>1){history.back();return false}">← Back</a>
+  </div>
+  {% endif %}
   {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
   {% block body %}{% endblock %}
 </main>
